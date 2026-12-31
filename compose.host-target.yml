@@ -1,0 +1,18 @@
+# Override: cho sandbox đánh target chạy TRÊN HOST (vd web cổng 4002 ngoài docker).
+#
+# Dùng:
+#   docker compose -f docker-compose.yml -f compose.host-target.yml up -d
+#
+# Thêm mạng 'egress-net' (KHÔNG internal) để sandbox tới được host.docker.internal.
+# ⚠️ Đánh đổi: sandbox lúc này CÓ Internet trở lại — mất đảm bảo no-egress.
+# Trong Kali, target là:  host.docker.internal:<cổng host>   (vd host.docker.internal:4002)
+
+services:
+  sandbox:
+    networks: [lab-net, egress-net]
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+networks:
+  egress-net:
+    driver: bridge

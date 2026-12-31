@@ -1,0 +1,47 @@
+# decepticon-lab — stack lab pentest thủ công (portable, cài 1 lần).
+#
+#   docker compose build          # build image sandbox
+#   docker compose up -d          # chạy sandbox + target (lab cô lập)
+#   docker compose exec sandbox bash
+#   docker compose down -v        # xóa sạch khi xong
+#
+# Mặc định: mạng 'lab-net' INTERNAL — sandbox KHÔNG ra Internet, chỉ thấy service
+# cùng mạng. Muốn đánh target chạy trên host (vd cổng 4002), xem compose.host-target.yml.
+
+services:
+  sandbox:
+    build:
+      context: ./sandbox
+      dockerfile: Dockerfile
+    image: decepticon-lab-sandbox:latest
+    container_name: lab-sandbox
+    # --- Hardening (bám đúng Decepticon sandbox) ---
+    cap_drop: [ALL]
+    cap_add:
+      - NET_RAW            # nmap SYN scan
+      - NET_BIND_SERVICE   # bind cổng thấp
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 4g
+    pids_limit: 4096
+    init: true
+    read_only: false
+    networks: [lab-net]
+    volumes:
+      - ./workspace:/workspace
+    restart: "no"
+
+  # Mục tiêu bia tập — đổi image qua biến TARGET_IMAGE trong .env.
+  target:
+    image: ${TARGET_IMAGE:-bkimminich/juice-shop}
+    container_name: lab-target
+    networks: [lab-net]
+    # Mở cho host tự xem (chỉ loopback). Bỏ comment nếu cần:
+    # ports:
+    #   - "127.0.0.1:${TARGET_HOST_PORT:-3000}:3000"
+    restart: "no"
+
+networks:
+  lab-net:
+    driver: bridge
+    internal: true     # không ra Internet; chỉ nội bộ lab-net

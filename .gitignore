@@ -1,0 +1,7 @@
+.env
+*.log
+__pycache__/
+*.pyc
+# Dữ liệu dashboard khi chạy thật (giữ bản seed thì xóa 2 dòng dưới):
+# workspace/dashboard/state.json
+# workspace/dashboard/state.js
